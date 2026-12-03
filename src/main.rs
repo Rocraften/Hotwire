@@ -18,6 +18,8 @@ pub extern "C" fn _start() -> ! {
     println!("version = {}", KERNEL_VERSION);
     println!("Built with Rust");
 
+    hotwire_os::init();
+
     #[cfg(test)]
     test_main();
 
