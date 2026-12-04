@@ -1,5 +1,5 @@
 # 🔥 Hotwire
-Kernel written in Rust, providing in place loading of drivers, direct function calls, and unmatched memory safety.
+Kernel written in Rust, providing hot-swapping of drivers, direct function calls, and unmatched memory safety.
 
 ## How to create the image
 Running (Requires Rust Nightly and QEMU)
