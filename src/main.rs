@@ -20,9 +20,15 @@ pub extern "C" fn _start() -> ! {
 
     hotwire_os::init();
 
+     // trigger a page fault
+    unsafe {
+        *(0xdeadbeef as *mut u8) = 42;
+    };
+
     #[cfg(test)]
     test_main();
 
+    println!("Kernel did not crash!");
     loop {}
 }
 

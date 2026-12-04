@@ -7,10 +7,12 @@
 
 use core::panic::PanicInfo;
 pub mod interrupts;
+pub mod gdt;
 pub mod serial;
 pub mod vga_buffer;
 
 pub fn init() {
+    gdt::init();
     interrupts::init_idt();
 }
 
