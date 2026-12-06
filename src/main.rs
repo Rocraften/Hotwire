@@ -27,7 +27,7 @@ pub extern "C" fn _start() -> ! {
     loop {}
 }
 
-/// Call whenever the Kernel panics
+/// Called whenever the Kernel panics
 #[cfg(not(test))]
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {
