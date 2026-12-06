@@ -140,6 +140,7 @@ macro_rules! println {
 
 #[doc(hidden)]
 pub fn _print(args: Arguments) {
+    use core::fmt::Write;
     WRITER.lock().write_fmt(args).unwrap();
 }
 
