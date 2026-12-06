@@ -24,7 +24,7 @@ pub extern "C" fn _start() -> ! {
     test_main();
 
     println!("Kernel did not crash!");
-    loop {}
+    hotwire_os::hlt_loop();
 }
 
 /// Called whenever the Kernel panics
@@ -32,7 +32,7 @@ pub extern "C" fn _start() -> ! {
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {
     println!("{}", info);
-    loop {}
+    hotwire_os::hlt_loop();
 }
 
 #[cfg(test)]
