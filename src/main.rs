@@ -4,10 +4,14 @@
 #![test_runner(hotwire_os::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
-use alloc::{boxed::Box, vec, vec::Vec, rc::Rc};
 use bootloader::{BootInfo, entry_point};
 use core::panic::PanicInfo;
 use hotwire_os::println;
+use hotwire_os::task::{Task, executor::Executor, keyboard};
+use hotwire_os::{
+    allocator,
+    memory::{self, BootInfoFrameAllocator},
+};
 use x86_64::VirtAddr;
 extern crate alloc;
 
@@ -16,10 +20,15 @@ const KERNEL_VERSION: &str = env!("CARGO_PKG_VERSION");
 entry_point!(kernel_main);
 
 /// Entry point for the kernel; called by the bootloader.
-pub fn kernel_main(_boot_info: &'static BootInfo) -> ! {
+pub fn kernel_main(boot_info: &'static BootInfo) -> ! {
     println!("Hotwire Loading...");
 
     hotwire_os::init();
+
+    let physical_memory_offset = VirtAddr::new(boot_info.physical_memory_offset);
+    let mut mapper = unsafe { memory::init(physical_memory_offset) };
+    let mut frame_allocator = unsafe { BootInfoFrameAllocator::init(&boot_info.memory_map) };
+    allocator::init_heap(&mut mapper, &mut frame_allocator).expect("heap initialization failed");
 
     println!("Hotwire Initialized");
     println!();
@@ -29,8 +38,22 @@ pub fn kernel_main(_boot_info: &'static BootInfo) -> ! {
     #[cfg(test)]
     test_main();
 
+    let mut executor = Executor::new();
+    executor.spawn(Task::new(example_task()));
+    executor.spawn(Task::new(keyboard::print_keypresses()));
+    executor.run();
+
     println!("Kernel did not crash!");
     hotwire_os::hlt_loop();
+}
+
+async fn async_number() -> u32 {
+    42
+}
+
+async fn example_task() {
+    let number = async_number().await;
+    println!("async number: {}", number);
 }
 
 /// Called whenever the Kernel panics
